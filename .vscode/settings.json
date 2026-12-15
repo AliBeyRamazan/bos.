@@ -1,0 +1,11 @@
+{
+  "typescript.tsserver.excludeDirectories": [
+    "**/node_modules",
+    "**/dist"
+  ],
+  "javascript.tsserver.excludeDirectories": [
+    "**/node_modules",
+    "**/dist"
+  ],
+  "tailwindCSS.lint.suggestCanonicalClasses": "ignore"
+}

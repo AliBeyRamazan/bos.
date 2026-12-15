@@ -1,0 +1,12 @@
+{
+  "overall": { "lines": 100, "branches": 70, "functions": 88 },
+  "dist/middleware/auth.js": { "lines": 99, "branches": 84 },
+  "dist/middleware/validation.js": { "lines": 97, "branches": 85 },
+  "dist/services/ai.js": { "lines": 94, "branches": 67 },
+  "dist/services/family.js": { "lines": 99, "branches": 84 },
+  "dist/services/students.js": { "lines": 87, "branches": 59 },
+  "dist/services/grades.js": { "lines": 83, "branches": 75 },
+  "dist/services/journal.js": { "lines": 90, "branches": 78 },
+  "dist/services/journalSave.js": { "lines": 88, "branches": 80 },
+  "dist/services/permissions.js": { "lines": 80, "branches": 77 }
+}

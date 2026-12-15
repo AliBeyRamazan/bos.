@@ -1,0 +1,63 @@
+.work-intro {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  padding: 0.85rem 1.25rem; border: 1px solid #e2e8f0; border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 3px 14px #0f172a03;
+}
+.work-intro-icon { display:flex; flex-shrink:0; align-items:center; justify-content:center; width:2.75rem; height:2.75rem; border-radius:.9rem; color:var(--color-brand); background:var(--color-brand-soft); border:1px solid var(--color-brand-muted); }
+.work-metric { min-width:0; padding:1.1rem 1.25rem; border:1px solid #e2e8f0; border-radius:1.15rem; background:#fff; box-shadow:0 2px 5px #0f172a02; }
+.work-surface { border:1px solid #e2e8f0; border-radius:1.25rem; background:#fff; box-shadow:0 3px 12px #0f172a03; }
+.work-button { transition: background-color 150ms, border-color 150ms, box-shadow 150ms; }
+.work-primary { color:#fff; background:var(--color-brand); border-color:var(--color-brand); box-shadow:0 2px 4px color-mix(in srgb, var(--color-brand) 14%, transparent); }
+.work-primary:hover { color:#fff; background:var(--color-brand-hover); border-color:var(--color-brand-hover); }
+.work-primary:active { background:var(--color-brand-deep); border-color:var(--color-brand-deep); }
+.workspace-content :is(input,select,textarea):focus,
+.workspace-content .work-input:focus,
+.workspace-content .work-input:focus-visible { outline:2px solid var(--ring); outline-offset:0; border-color:var(--ring); box-shadow:none; }
+.work-accent { color:var(--color-brand); }
+.work-tint { color:var(--color-brand); background:var(--color-brand-soft); border-color:var(--color-brand-muted); }
+.work-selected { color:#fff; background:var(--color-brand); box-shadow:0 1px 2px color-mix(in srgb, var(--color-brand) 14%, transparent); }
+.work-tabs { display:flex; gap:.4rem; overflow-x:auto; padding:.5rem; border:1px solid #e2e8f0; border-radius:1rem; background:#fff; scrollbar-width:thin; }
+.work-tab { display:inline-flex; flex-shrink:0; align-items:center; gap:.5rem; min-height:2.65rem; padding:.65rem 1rem; border-radius:.75rem; font-size:.8125rem; font-weight:600; color:#334155; transition:background-color 150ms,color 150ms; }
+.work-tab:hover { color:#0f172a; background:#f1f5f9; }
+.work-tab[aria-pressed="true"] { color:#fff; background:var(--color-brand); box-shadow:0 1px 2px color-mix(in srgb, var(--color-brand) 14%, transparent); }
+.work-table { width:100%; font-size:.8125rem; }
+.work-table thead { background:#f1f5f9; }
+.work-table th { text-align:left; padding:.85rem 1rem; font-size:.625rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#334155; white-space:nowrap; border-bottom:1px solid #cbd5e1; }
+.work-table td { padding:1rem; }
+.work-table tbody>tr { border-top:1px solid #e2e8f0; }
+.work-table tbody>tr:hover { background:#e2e8f0; }
+.work-section-label { font-size:.625rem; text-transform:uppercase; letter-spacing:.12em; font-weight:700; color:#334155; }
+@layer components {
+  .workspace-content :is(button,a,[tabindex]):focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
+}
+.workspace-content :is(input:not([type="checkbox"]):not([type="radio"]),textarea) { min-height:2.6rem; }
+.workspace-content [class*="bg-gradient-to-r"][class*="text-white"]:is(thead) { background:#f1f5f9; color:#334155; }
+.workspace-content :is(td,dd) { overflow-wrap:anywhere; }
+.workspace-content .management-body>div[class*="bg-white"] { border-radius:1.25rem; border-color:#e2e8f0; box-shadow:0 3px 12px #0f172a03; }
+.workspace-content .management-body>div>div[class*="border"][class*="p-4"] { border-radius:1rem; border-color:#e2e8f0; }
+.workspace-content .management-body :is(thead) { background:#f1f5f9; }
+.workspace-content .management-body :is(th) { font-size:.65rem; letter-spacing:.055em; text-transform:uppercase; color:#334155; }
+.workspace-content .management-body :is(input,textarea) { background:#fff; border-color:var(--color-input-border); border-radius:.65rem; }
+@media(max-width:640px) {
+  .work-intro { flex-direction:column; align-items:stretch; padding:.85rem 1rem; gap:.75rem; }
+  .work-intro-icon { height:2.5rem; width:2.5rem; border-radius:.8rem; }
+  .work-metric { padding:.9rem 1rem; }
+  .work-tab { padding:.6rem .8rem; }
+  .workspace-content .management-body>div[class*="p-6"] { padding:1rem; }
+}
+
+.work-metric>div>p { min-width:0; }
+.work-metric>div>span { flex-shrink:0; }
+
+.notification-kind[aria-pressed="true"] {
+  border-color:var(--color-brand);
+  box-shadow:0 0 0 1px var(--color-brand);
+}
+.notification-kind[aria-pressed="false"]:hover { border-color:#94a3b8; }
+
+/* İdarəetmə in reading mode: the controls that add, change or delete stay hidden. */
+.manage-view [data-edit] { display: none !important; }
+
+/* Presentation mode (App.tsx): larger type for a meeting room's screen; the layout scales with it. */
+html.presentation-mode { font-size: 112.5%; }

@@ -1,0 +1,26 @@
+/* Printing a leadership page ("Çap et"): the page's own content on A4 landscape, without the top
+   bar, the menus and the buttons; colours of the heatmaps and statuses are kept. The personal file
+   and the cadet's form print from their own windows and are not affected. */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .academy-app { height: auto !important; overflow: visible !important; }
+  .academy-app > header,
+  .academy-app aside,
+  .academy-app > div > aside,
+  .academy-app nav[aria-label],
+  .academy-app [data-print-hide],
+  .academy-app .work-button,
+  .academy-app .work-tabs,
+  .academy-app [role="menu"],
+  [role="dialog"], [data-sonner-toaster] { display: none !important; }
+  .academy-app > div { height: auto !important; display: block !important; }
+  #main-content { overflow: visible !important; height: auto !important; padding: 0 !important; }
+  /* Scroll boxes open up; text cut with an ellipsis stays cut. */
+  #main-content :is(.overflow-auto, .overflow-x-auto, .overflow-y-auto) { overflow: visible !important; max-height: none !important; }
+  .work-surface, .work-intro, .work-metric { box-shadow: none !important; break-inside: avoid; }
+  table { break-inside: auto; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+}

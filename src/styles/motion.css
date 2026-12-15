@@ -1,0 +1,201 @@
+/*
+ * Motion and live marks of Elektron Jurnal: what moves, what follows the clock, what answers the
+ * pointer. Colours are palette tokens only. Under prefers-reduced-motion theme.css cuts every
+ * animation and transition to nothing, and the rules below that need movement are skipped.
+ */
+
+/* Something happening right now (live cyan is for nothing else): a dot with a slow ring. */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-live);
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: live-ring 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.live-dot-on-dark { background: var(--color-live-on-dark); }
+@keyframes live-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  80%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+.live-pill,
+.next-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: fit-content;
+  border: 1px solid;
+  border-radius: 9999px;
+  padding: 0.0625rem 0.5rem;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+.live-pill { border-color: var(--color-live-border); background: var(--color-live-soft); color: var(--color-live-strong); }
+.next-pill { border-color: var(--color-slate-300); background: #fff; color: var(--color-slate-700); }
+
+/* Something loading: a thin line with a travelling segment. */
+.loading-line {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 7rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--color-live-border);
+}
+.loading-line::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--color-live);
+  animation: loading-travel 1.1s ease-in-out infinite;
+}
+@keyframes loading-travel {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+/* Bars grow out of their baseline when they first appear. */
+.grow-x { transform-origin: left center; animation: grow-x 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.grow-y { transform-origin: center bottom; animation: grow-y 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.grow-y-svg { transform-box: fill-box; transform-origin: center bottom; animation: grow-y 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+
+/* A chart line draws itself from left to right (the path carries pathLength="1"). */
+.draw-line { stroke-dasharray: 1; animation: draw-line 1.2s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.fade-in { animation: fade-in 500ms ease-out both; }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Data arriving: a table's rows and the figures that replace their placeholders settle in, the
+   first rows a beat after one another, so a loaded page fills in instead of snapping. Rows fade only
+   (a moved row would shake its sticky cells), and nothing stays applied once the animation ends.
+   Only the first rows: a long table's hundreds of fades held the browser up. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-area tbody > tr:nth-child(-n+12) { animation: rows-in 240ms ease-out backwards; }
+  .page-area tbody > tr:nth-child(2) { animation-delay: 22ms; }
+  .page-area tbody > tr:nth-child(3) { animation-delay: 44ms; }
+  .page-area tbody > tr:nth-child(4) { animation-delay: 66ms; }
+  .page-area tbody > tr:nth-child(5) { animation-delay: 88ms; }
+  .page-area tbody > tr:nth-child(6) { animation-delay: 110ms; }
+  .page-area tbody > tr:nth-child(7) { animation-delay: 132ms; }
+  .page-area tbody > tr:nth-child(8) { animation-delay: 154ms; }
+  .page-area tbody > tr:nth-child(9) { animation-delay: 176ms; }
+  .page-area tbody > tr:nth-child(10) { animation-delay: 198ms; }
+  .page-area tbody > tr:nth-child(11) { animation-delay: 220ms; }
+  .page-area tbody > tr:nth-child(12) { animation-delay: 242ms; }
+  .data-in { animation: data-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+}
+@keyframes rows-in { from { opacity: 0; } }
+@keyframes data-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* Buttons give a little under the finger. */
+.work-button,
+.work-tab { transition: background-color 150ms, border-color 150ms, box-shadow 150ms, color 150ms, transform 120ms; }
+.work-button:active:not(:disabled),
+.work-tab:active { transform: scale(0.97); }
+
+/* The chosen sub-page or view: one pill that slides between the buttons (SlidingPill). */
+.segment-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 0.75rem;
+  background: var(--color-brand);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-brand) 18%, transparent), 0 6px 16px -6px color-mix(in srgb, var(--color-brand) 45%, transparent);
+  pointer-events: none;
+}
+.segment-pill[data-ready] { transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), width 320ms cubic-bezier(0.2, 0.8, 0.2, 1), height 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-sliding] { position: relative; }
+[data-sliding] > button { position: relative; z-index: 1; }
+[data-sliding] > button[aria-pressed='true'] { background: transparent; box-shadow: none; }
+
+/* A soft light follows the pointer over the cards that carry data-spotlight (spotlight.ts places it). */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-spotlight]:hover {
+    background-image: radial-gradient(18rem circle at var(--spot-x, 50%) var(--spot-y, 50%), color-mix(in oklab, var(--color-brand-hover) 8%, transparent), transparent 70%);
+  }
+  [data-spotlight-dark]:hover {
+    background-image: radial-gradient(18rem circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(255 255 255 / 0.09), transparent 70%);
+  }
+}
+
+/* Cards lift a little under the pointer when they open something. */
+.lift { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms, border-color 150ms; }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-brand) 30%, transparent); }
+}
+
+/* The home banner's light: two slow glows in the emblem's navy and gold, and a faint grid. */
+.banner-glow {
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(28rem 20rem at 20% 30%, color-mix(in oklab, var(--color-ramp-3) 38%, transparent), transparent 70%),
+    radial-gradient(22rem 16rem at 80% 70%, color-mix(in oklab, var(--color-gold) 18%, transparent), transparent 70%);
+  animation: banner-drift 26s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes banner-drift {
+  from { transform: translate3d(-4%, -2%, 0) rotate(0deg); }
+  to { transform: translate3d(5%, 3%, 0) rotate(8deg); }
+}
+.banner-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+  mask-image: radial-gradient(ellipse at 30% 40%, black, transparent 75%);
+  pointer-events: none;
+}
+
+/* Cards fade into view without moving their controls while a pointer press is in progress. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      /* Fully shown once a third of it is on screen, so a section at the very end of a page never stays faded. */
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes reveal { from { opacity: 0; } }
+
+/* The quick search's window. */
+.palette-panel {
+  background: color-mix(in srgb, #fff 92%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+kbd.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--color-slate-300);
+  border-bottom-width: 2px;
+  border-radius: 0.375rem;
+  background: #fff;
+  font: 600 10.5px/1 Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--color-slate-600);
+}
+kbd.key-on-dark { border-color: rgb(255 255 255 / 0.28); background: rgb(255 255 255 / 0.1); color: var(--color-slate-200); }

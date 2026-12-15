@@ -1,0 +1,113 @@
+name: Project checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-and-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix backend
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run audit:production
+      - run: npm run test:demo
+      - run: npm run test:coverage
+      - run: npm run build:prod
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: backend-coverage
+          path: coverage/backend/
+          retention-days: 7
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix backend
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:api-client -- --trace retain-on-failure
+      - run: npm run test:ui -- --trace retain-on-failure
+        env:
+          UI_TEST_USER: AZ00001
+          UI_TEST_PASS: admin123
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: browser-failures
+          path: test-results/
+          retention-days: 7
+
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --prefix backend
+      - run: docker build --pull -f deploy/docker/postgres.Dockerfile -t journal-test-postgres:ci .
+      - run: npm run test:integration --prefix backend
+        env:
+          PG_TEST_IMAGE: journal-test-postgres:ci
+
+  runtime-images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: docker build --pull -f deploy/docker/app.Dockerfile -t journal-test-app:ci .
+      - run: docker build --pull -f deploy/docker/web.Dockerfile -t journal-test-web:ci .
+      - run: docker build --pull -f deploy/docker/postgres.Dockerfile -t journal-test-postgres:ci .
+      - name: Install verified Trivy
+        env:
+          TRIVY_VERSION: 0.76.2
+          TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+        run: |
+          curl --fail --location --retry 3 "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" --output "$RUNNER_TEMP/trivy.tar.gz"
+          printf '%s  %s\n' "$TRIVY_SHA256" "$RUNNER_TEMP/trivy.tar.gz" | sha256sum --check -
+          tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP" trivy
+      - name: Reject High and Critical runtime image vulnerabilities
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy-reports"
+          for image in app web postgres; do
+            "$RUNNER_TEMP/trivy" image --db-repository ghcr.io/aquasecurity/trivy-db:2 --timeout 5m --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --format json --output "$RUNNER_TEMP/trivy-reports/$image.json" "journal-test-$image:ci"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: runtime-image-security
+          path: ${{ runner.temp }}/trivy-reports/
+          retention-days: 7

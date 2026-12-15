@@ -1,0 +1,9 @@
+[Unit]
+Description=Elektron jurnal: nightly database backup at 02:30 Baku time
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Baku
+Persistent=true
+
+[Install]
+WantedBy=timers.target

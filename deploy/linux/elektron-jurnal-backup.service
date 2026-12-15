@@ -1,0 +1,10 @@
+[Unit]
+Description=Elektron jurnal: nightly database backup
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jurnal
+WorkingDirectory=/opt/elektron-jurnal/backend
+ExecStart=/usr/bin/node scripts/database-backup.mjs backup

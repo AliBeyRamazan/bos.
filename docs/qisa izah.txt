@@ -1,0 +1,76 @@
+### 1. Proqramlaşdırma Dilləri, Framework-lər və Stack
+
+- __Hazırkı vəziyyət:__
+
+  - __Frontend (`src/`):__ TypeScript (`~5.9`), React `18.3`, Vite `6.4`, Tailwind CSS `4`, Radix UI, `jspdf` (PDF), `mammoth` (DOCX), `pdfjs-dist` + `tesseract.js` (tam oflayn Azərbaycan dili OCR).
+  - __Backend (`backend/src/`):__ TypeScript (ESM), Node.js (`v24.15`), Express `4.22`, `pg` `8.23` (__ORM yoxdur__, yalnız parametrizə olunmuş SQL `$1..$N`), `bcryptjs` (4 worker thread), `helmet`, `cors`, `express-rate-limit`, `multer`, Node daxili `crypto` (şifrələnmiş token mühərriki).
+  - __Yerləşdirmə və Test (`deploy/`, `scripts/`):__ Docker (`app`, `web`/Nginx, `postgres:18-alpine`), Linux `systemd` / Windows PowerShell backup cədvəlləri, `node:test`, Playwright, ESLint.
+
+- __Gələcək mərhələ:__ Yeni modullar (kadr, elektron imza, bildiriş və s.) üçün eyni __TypeScript + Express + PostgreSQL__ xətti ilə davam etmək ən səmərəli yoldur — çünki frontend/backend arasında təsnifat və səlahiyyət tipləri birbaşa paylaşılır.
+
+---
+
+### 2. İndiki Vəziyyət vs Gələcək Arxitektura
+
+- __Hazırkı vəziyyət:__
+
+  - Express backend `127.0.0.1:5000` (loopback) üzərində işləyir, canlı test üçün __Neon Free Tier PostgreSQL 18.7__ bazasına TLS ilə qoşulub (`DATABASE_SSL=auto`).
+  - Demo rejimi (`npm run dev`) brauzerdə təcrid olunub və `npm run build:prod` + `check:bundle` onu istehsal paketindən tam çıxarır.
+  - Hər API sorğusunun yolu: __Client (`Bearer` token) → Reverse Proxy (HTTPS) → Helmet/CORS/RateLimit/MethodSecurity/BodyLimit → `apiRequestLog` & `auditTrail` → `authMiddleware` (`tokenEngine` + `auth_sessions`) → `requireDataCategory` → Rol/Rights/Validation → Service (`ViewerAccess` IDOR) → Parameterized SQL → Vahid PostgreSQL__.
+
+- __Gələcək mərhələ:__ `dev` / `staging` / `prod` mühitləri ayrı `.env` və ayrı PostgreSQL bazaları ilə ayrılacaq. Hazırda `app_state` + `instanceLock` modeli səbəbindən __1 backend instansiyası__ işləyir; gələcəkdə multi-instance klaster lazım olarsa `app_state` tam relasiyalı cədvəllərə bölünəcək, rate-limit və idle keşləri Redis-ə köçürüləcək.
+
+---
+
+### 3. API Bölgüsü, Pagination və 17 Data Kateqoriyası
+
+- __Hazırkı vəziyyət:__
+
+  - Həm mövcud UI-ni qırmayan `/api/*` marşrutları, həm də tam ayrılmış __`/api/v1/categories/*`__ (17 kateqoriya: `PUBLIC_META`, `AUTH_SESSIONS`, `ACCOUNTS`, `CATALOG`, `SCHEDULE`, `CADETS_CORE`, `CADETS_SENSITIVE_PII`, `GRADES`, `ATTENDANCE`, `JOURNAL`, `EXAMS`, `CLUBS`, `REQUESTS`, `ARCHIVE`, `ANALYTICS_REPORTS`, `AUDIT_AND_MONITORING`, `SYSTEM_CONFIG`) eyni `requireDataCategory(...)` qoruyucusundan keçir.
+  - __`GET /api/v1/health`__ canlı PostgreSQL statusunu (`connected` / `503 degraded`) təhlükəsiz şəkildə qaytarır.
+  - __Pagination (`pagination.ts`):__ `?page=&limit=` və `?limit=&offset=` dəstəklənir; `/api/v1/categories/*` siyahılarında limit məcburi həddlidir (default `50`, max `200`), cavabda `pagination: { page, limit, total, totalPages }` və `X-Page`, `X-Limit`, `X-Total-Count`, `X-Total-Pages` başlıqları göndərilir.
+
+- __Gələcək mərhələ:__ Frontend-in köhnə `/api/*` çağırışları mərhələli şəkildə tam `/api/v1/categories/*` və vahid `{ data, pagination }` zərfinə keçirilə bilər.
+
+---
+
+### 4. Backend və PostgreSQL Əlaqəsi
+
+- __Hazırkı vəziyyət:__
+
+  - Tək mərkəzləşdirilmiş `pg.Pool` (`backend/src/database/postgres.ts`), `.env`-dən oxunan `DATABASE_URL` + avtomatik TLS.
+  - __5 vahid cədvəl__ (`app_state`, `journal_records`, `auth_sessions`, `api_request_logs`, `security_audit_logs`) + __`CHECK` məhdudiyyətləri__ + indekslər + __12 read-only `journal_*` view__ (parol, token hash və ailə PII sahələrini göstərmir).
+  - __Dürüst arxitektura qeydi:__ Sessiyalar, sorğu/təhlükəsizlik auditləri və jurnal qeydləri normal PostgreSQL cədvəlləridir; lakin kursant, müəllim, cədvəl və imtahanlar `app_state.state_json`-da saxlandığı üçün onlar arasında SQL `FOREIGN KEY` yoxdur — bütövlük tranzaksiyalar (`BEGIN/COMMIT/ROLLBACK`), `revision` kilidi və backend validasiyası ilə qorunur.
+  - Gecə backup (`pg_dump`) və həftəlik restore (`pg_restore`) yoxlaması `backend/scripts/database-backup.mjs`-də hazırdır.
+
+- __Gələcək mərhələ:__ Böyük log həcmləri üçün `api_request_logs` / `security_audit_logs` üzrə aylıq partitioning və retention siyasəti; klaster ehtiyacı yaranarsa `app_state`-in tam FK-li relasiyalı cədvəllərə miqrasiyası.
+
+---
+
+### 5. Token Mexanizmi və Səlahiyyət Bölgüsü (RBAC + IDOR)
+
+- __Hazırkı vəziyyət:__
+
+  - Standart base64 oxunan HS256 JWT istifadə __edilmir__ (saxta/standart HS256 JWT-lər `401` ilə rədd olunur).
+  - Server-daxili `tokenEngine.ts` `HKDF-SHA256` + `AES-256-GCM` + `HMAC-SHA256` ilə şifrələnmiş __`ejt.v1.<zərf>.<mac>`__ tokeni yaradır; içində `tokenId`, `id`, `username`, `roleTokenId`, `departmentId`, `scope`, `authVersion`, `iat`, `exp` şifrələnmiş saxlanır, bazada (`auth_sessions`) isə yalnız `SHA-256` hash-i qalır.
+  - __5 Rol Token ID-si:__ `RT_SYSADMIN` (`director` / texniki admin), `RT_ADMIN` (`director` / rəhbərlik), `RT_INSPECTOR` (`inspector` — yalnız öz kursları), `RT_SENIOR_TEACHER` (`senior_teacher` — öz dərsləri + yalnız __öz kafedrası__ üzrə jurnal nəzarəti/təsdiqi), `RT_TEACHER` (`teacher` — yalnız öz `teacherIds` dərsləri).
+  - Token etibarsız/bitmiş/ləğv olunmuşdursa → __`401`__; rol, data kateqoriyası və ya obyekt sahibliyi uyğun deyilsə → __`403`__ (avtomatik `security_audit_logs`-a `access_denied` kimi yazılır).
+
+- __Gələcək mərhələ:__ Frontend-də arxa fon avtomatik `rotateAuthSession()` planlaması və istehsal tələbinə görə `HttpOnly; Secure; SameSite=Strict` cookie rejiminə keçid.
+
+---
+
+### 6. Təhlükəsizlik Mexanizmləri və Qalan İnfrastruktur Riskləri
+
+- __Kodda bağlananlar (təsdiqlənib):__ `bcrypt` parol hash, brute-force limitləri, 100% parametrizə olunmuş SQL, Mass Assignment bloklaması, IDOR (kurs/dərs/kafedra) qoruması, Helmet CSP + sərt CORS + HTTP metod məhdudiyyəti, sıfır XSS/tabnabbing, `.env` secret izolyasiyası, `check:bundle` ilə server token alqoritminin frontend-ə sızmaması, `npm run audit:production` (__0 zəiflik__).
+- __İnfrastruktur/istismar sərhədində diqqət tələb edənlər:__ Reverse proxy-də HTTPS/TLS + HSTS qurulması, istehsalda güclü `TOKEN_PEPPER` verilməsi, multi-instance lazım olarsa Redis rate-limit/idle store əlavəsi, və dev-toolchain `picomatch` xəbərdarlığının upstream patch çıxanda yenilənməsi.
+
+---
+
+### 7. Komissiyada Qısa Danışıq Üçün Hazır Xülasə
+
+Sənədin 7-ci bölməsində birbaşa şifahi təqdimatda oxuya biləcəyin 3 hazır cavab bloku var:
+
+1. __Sistemin ümumi quruluşu__ (3 qatlı arxitektura + 17 data kateqoriyası + backend təhlükəsizlik sərhədi),
+2. __Token və RBAC/IDOR məntiqi__ (öz şifrələnmiş `ejt.v1.*` mühərrikimiz, `auth_sessions` hash yoxlaması, 5 Rol Token ID-si, `401` vs `403` + avtomatik `security_audit_logs`),
+3. __Vahid PostgreSQL və istehsal keçidi__ (5 cədvəl + 12 read-only view, canlı Neon PostgreSQL 18.7 və avtomatik test sübutu, `.env` + `deploy/` ilə sıfır kod dəyişikliyi ilə istehsal serverinə köçürmə).

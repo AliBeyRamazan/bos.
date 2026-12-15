@@ -1,0 +1,9 @@
+[Unit]
+Description=Elektron jurnal: weekly restore check on Sunday at 03:30 Baku time
+
+[Timer]
+OnCalendar=Sun *-*-* 03:30:00 Asia/Baku
+Persistent=true
+
+[Install]
+WantedBy=timers.target

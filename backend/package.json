@@ -1,0 +1,53 @@
+{
+  "name": "electronic-journal-backend",
+  "version": "1.0.0",
+  "description": "Backend for Electronic Journal System",
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "prebuild": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "npm run build && node --import ./tests/unit/register-memory-db.mjs --test tests/unit/*.test.mjs",
+    "test:coverage": "npm run build && node scripts/test-coverage.mjs",
+    "db:init": "tsx src/database/init.ts",
+    "db:test": "tsx src/database/testDatabaseConnection.ts",
+    "db:create-admin": "tsx src/database/createAdmin.ts",
+    "db:backup": "node scripts/database-backup.mjs backup",
+    "db:verify-backup": "node scripts/database-backup.mjs verify",
+    "db:restore": "node scripts/database-backup.mjs restore",
+    "db:verify:free": "npm run build && node scripts/verify-free-db.mjs",
+    "test:categories:pg": "npm run build && node tests/integration/category-api-isolation.it.mjs",
+    "test:integration": "npm run build && node tests/integration/run-postgres.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.4.1",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
+    "mammoth": "^1.11.0",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.2",
+    "@types/cors": "^2.8.16",
+    "@types/express": "^4.17.20",
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^20.19.43",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.2.2"
+  },
+  "overrides": {
+    "qs": "^6.16.0",
+    "argparse": "^2.0.1"
+  }
+}

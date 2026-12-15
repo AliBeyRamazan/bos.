@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" fill="none">
+  <!-- Decorative campus illustration, inspired by the arrangement in the academy crest. -->
+  <defs>
+    <linearGradient id="campus-ink" x1="450" y1="45" x2="450" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c9d5e6" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#c9d5e6"/>
+      <stop offset="1" stop-color="#c9d5e6" stop-opacity=".2"/>
+    </linearGradient>
+    <g id="campus-wing" stroke-linejoin="round">
+      <path d="M-8 43 285 130 274 141-8 57M-8 57 274 141V320L-8 375M-8 74 263 155V322M-8 87 251 165V325"/>
+      <path d="m-8 164 271 43M-8 172l271 42M-8 246l271 5M-8 254l271 4M-8 334l271-31"/>
+      <path d="M12 93v269m7-267v266M91 117v230m7-228v227M161 138v195m6-193v192M221 156v165m6-163v162"/>
+      <path d="m35 108 34 10v44l-34-7Zm0 75 34 5v46l-34-1Zm0 75 34 1v48l-34 4Z"/>
+      <path d="m112 131 29 9v34l-29-5Zm0 64 29 5v36l-29-1Zm0 64 29 1v40l-29 3Z"/>
+      <path d="m180 151 24 7v29l-24-4Zm0 56 24 4v27l-24-1Zm0 53 24 1v31l-24 3Z"/>
+      <path d="m238 169 13 4v23l-13-2Zm0 47 13 2v21l-13-1Zm0 45 13 1v24l-13 2Z"/>
+      <path d="m52 113 0 46m-17-27 34 8m-17 46v48m-17-24 34 3m-17 46v50m-17-26 34-1"/>
+      <path d="m126 135 0 37m-14-21 29 7m-15 40v37m-14-19 29 3m-15 41v42m-14-22 29-1"/>
+      <path d="m192 155 0 30m-12-18 24 6m-12 36v29m-12-15 24 2m-12 36v32m-12-17 24-1"/>
+      <path d="m-8 363 282-52m-282 65 282-55"/>
+    </g>
+    <g id="campus-window">
+      <path d="M0 88V17a15 15 0 0 1 30 0v71Zm15-85v85M1 23h28M1 44h28M1 65h28"/>
+      <path d="M-3 91V17a18 18 0 0 1 36 0v74" stroke-opacity=".45"/>
+    </g>
+  </defs>
+  <g stroke="url(#campus-ink)" stroke-width="1.3" stroke-linecap="round">
+    <use href="#campus-wing"/>
+    <use href="#campus-wing" transform="translate(900) scale(-1 1)"/>
+    <path d="M326 176h248v138H326Z" fill="#c9d5e6" fill-opacity=".025"/>
+    <path d="M320 177h260m-257-7h254M332 170v-9l28-27h27q23-26 63-39 40 13 63 39h27l28 27v9"/>
+    <path d="m339 161 24-21h27q23-24 60-37 37 13 60 37h27l24 21M387 134l-10 36m136-36 10 36"/>
+    <path d="M450 95V76M398 170v-17l52-31 52 31v17Z"/>
+    <path d="m405 153 45-27 45 27M409 170v-15h82v15"/>
+    <circle cx="450" cy="153" r="9"/>
+    <path d="M450 147v6l4 3" stroke-opacity=".6"/>
+    <path d="M336 178v132m7-132v132m43-132v132m6-132v132m116-132v132m6-132v132m43-132v132m7-132v132"/>
+    <path d="M329 185h57m6 0h116m6 0h57M329 303h57m6 0h116m6 0h57"/>
+    <use href="#campus-window" x="350" y="204"/>
+    <use href="#campus-window" x="397" y="204"/>
+    <use href="#campus-window" x="473" y="204"/>
+    <use href="#campus-window" x="520" y="204"/>
+    <path d="M436 310v-93a14 14 0 0 1 28 0v93Zm14-106v106m-14-69h28m-28 23h28m-28 23h28"/>
+    <path d="M320 314h260v5H320Zm-7 5h274v6H313Zm-8 6h290v6H305Z"/>
+    <path d="M293 333h314M273 340h354M254 349h392" stroke-opacity=".5"/>
+    <path d="m276 319 29 12m319-12-29 12M135 380l247-49m383 49-247-49"/>
+    <path d="M276 313h42m264 0h42M30 378h840" stroke-opacity=".4"/>
+    <path d="m278 314 5-14 5 8 3-17 6 21 5-8 5 12m315-2-5-14-5 8-3-17-6 21-5-8-5 12" stroke-opacity=".6"/>
+  </g>
+</svg>

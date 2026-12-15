@@ -1,0 +1,75 @@
+/*
+ * Shared colour palette of the Police Academy apps:
+ * Elektron Jurnal, Dərs cədvəli and Elektron Akademiya.
+ * This file is identical in all three projects; change it in all three together.
+ * Neutrals are the Tailwind slate scale. Every other colour is a role token defined here:
+ * components use these tokens and slate only, never other Tailwind colour families or hex values.
+ */
+@theme static {
+  /* Navy from the emblem's shield: header, primary buttons, selection, links. */
+  --color-brand: #172554;
+  --color-brand-hover: #1e3a8a;
+  /* Login panel, academy footer, pressed primary buttons. */
+  --color-brand-deep: #101b43;
+  /* Navy tints: icon tiles, info notices, selected rows, the journal's current-date column. */
+  --color-brand-soft: #eff6ff;
+  --color-brand-muted: #dbeafe;
+
+  /* Focus: --ring (this blue) on light surfaces, white on navy. Used for nothing else. */
+  --color-focus: #1d4ed8;
+  --color-ring-on-dark: #ffffff;
+
+  /* Live cyan: only something happening right now (spinners, progress, running jobs). */
+  --color-live: #0e7490;
+  --color-live-strong: #145b71;
+  --color-live-soft: #ecfeff;
+  --color-live-border: #a5f3fc;
+  --color-live-on-dark: #67e8f9;
+
+  /* Laurel gold from the emblem: heraldry in the chrome only, never a state. */
+  --color-gold: #c89f4f;
+  --color-gold-light: #e3c588;
+  --color-gold-dark: #7d5f27;
+  --color-gold-soft: #f5efe4;
+
+  /* Neutral roles on the slate hue line. */
+  --color-page: #f5f7fa;
+  --color-input-border: #6b7a90;
+  --color-meta: #586880;
+
+  /* Status. The base colour is safe for text on white, page and its tint; -strong is for chip and notice text. */
+  --color-success: #065f46;
+  --color-success-strong: var(--color-success);
+  --color-success-soft: #ecfdf5;
+  --color-success-border: #a7f3d0;
+
+  --color-warning: #b45309;
+  --color-warning-strong: #8a3c0d;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fde68a;
+
+  --color-danger: #991b1b;
+  --color-danger-hover: #b91c1c;
+  --color-danger-strong: var(--color-danger);
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  /* Information uses the navy line: there is no second blue. */
+  --color-info: var(--color-brand-hover);
+  --color-info-strong: var(--color-brand-hover);
+  --color-info-soft: var(--color-brand-soft);
+  --color-info-border: var(--color-brand-muted);
+
+  /* Ordered chart series after brand and brand-hover (dark to light). */
+  --color-ramp-3: #4365b0;
+  --color-ramp-4: #6889c6;
+  --color-ramp-5: #8ca9d7;
+}
+
+/* Higher contrast on request: only tokens change. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-meta: #475569;
+    --color-input-border: #475569;
+  }
+}
